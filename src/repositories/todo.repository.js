@@ -19,7 +19,10 @@ exports.findById = async (id) => {
   // TODO: 'SELECT ... FROM todo WHERE id = ?' 쿼리를 작성하고,
   //       결과 1개(없으면 undefined)를 반환하세요.
   //       힌트: const [rows] = await pool.query(sql, [id]); return rows[0];
-  throw new Error('아직 구현되지 않았습니다.');
+  const [rows] = await pool.query(
+    'SELECT * FROM todo WHERE id = ?'
+  ,[id]);
+  return rows[0];
 };
 
 // ============================================================
@@ -28,7 +31,13 @@ exports.findById = async (id) => {
 exports.create = async ({ title, description }) => {
   // TODO: 'INSERT INTO todo (...) VALUES (...)' 쿼리를 작성하고,
   //       생성된 행을 반환하세요. (insertId를 이용해 다시 조회해도 됩니다.)
-  throw new Error('아직 구현되지 않았습니다.');
+  const [result] = await pool.query(
+    'INSERT INTO todo (title, description) VALUES (?, ?)'
+  ,[title,description]);
+
+  const [rows] = await pool.query('SELECT * FROM todo WHERE id = ?',[result.insertId]);
+
+  return rows[0];
 };
 
 // ============================================================
@@ -36,7 +45,22 @@ exports.create = async ({ title, description }) => {
 // ============================================================
 exports.update = async (id, fields) => {
   // TODO: 'UPDATE todo SET ... WHERE id = ?' 쿼리를 작성하세요.
-  throw new Error('아직 구현되지 않았습니다.');
+  const todo = await this.findById(id);
+
+  const {title : original_title,description : original_description,is_done : original_is_done} = todo
+  const {title,description,is_done} = fields;
+
+  const new_title = title ?? original_title;
+  const new_description = description ?? original_description;
+  const new_is_done = is_done ?? original_is_done;
+
+
+  const [result] = await pool.query(
+    'UPDATE todo SET title = ? , description = ? , is_done = ? WHERE id = ?'
+  ,[new_title,new_description,new_is_done,id]);
+  const row = await this.findById(id);
+
+  return row;
 };
 
 // ============================================================
@@ -44,5 +68,7 @@ exports.update = async (id, fields) => {
 // ============================================================
 exports.remove = async (id) => {
   // TODO: 'DELETE FROM todo WHERE id = ?' 쿼리를 작성하세요.
-  throw new Error('아직 구현되지 않았습니다.');
+  const [rows] = await pool.query(
+    'DELETE FROM todo WHERE id = ?'
+  ,[id]);
 };

@@ -24,7 +24,9 @@ exports.getTodos = async (req, res, next) => {
 exports.getTodoById = async (req, res, next) => {
   try {
     // TODO: req.params.id를 꺼내 todoService를 호출하고, 200으로 응답하세요.
-    throw notImplemented();
+    const id =  req.params.id;
+    const todo = await todoService.getTodoById(id);
+    res.status(200).json({success: true, data: todo});
   } catch (err) {
     next(err);
   }
@@ -36,7 +38,10 @@ exports.getTodoById = async (req, res, next) => {
 exports.createTodo = async (req, res, next) => {
   try {
     // TODO: req.body에서 title, description을 꺼내 todoService를 호출하고, 201로 응답하세요.
-    throw notImplemented();
+    const {title, description}= req.body;
+    console.log(title +" " + description);
+    const todo = await todoService.createTodo({title,description});
+    res.status(201).json({success : true, data : todo});
   } catch (err) {
     next(err);
   }
@@ -48,7 +53,9 @@ exports.createTodo = async (req, res, next) => {
 exports.updateTodo = async (req, res, next) => {
   try {
     // TODO: req.params.id와 req.body를 이용해 todoService를 호출하고, 200으로 응답하세요.
-    throw notImplemented();
+    const id = req.params.id;
+    const todo = await todoService.updateTodo(id,req.body);
+    res.status(200).json({success : true, data : todo});
   } catch (err) {
     next(err);
   }
@@ -60,7 +67,9 @@ exports.updateTodo = async (req, res, next) => {
 exports.deleteTodo = async (req, res, next) => {
   try {
     // TODO: req.params.id로 todoService를 호출하고, 204로 응답하세요.
-    throw notImplemented();
+    const id = req.params.id;
+    await todoService.deleteTodo(id);
+    res.status(204).send();
   } catch (err) {
     next(err);
   }
